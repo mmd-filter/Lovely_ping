@@ -1,0 +1,11 @@
+.result {
+    /* 原有样式不变 */
+    opacity: 0; /* 初始透明 */
+    transform: translateY(20px); /* 初始向下偏移 */
+    transition: opacity 0.5s, transform 0.5s; /* 动画过渡 */
+}
+/* 显示结果时添加的类 */
+.result.show {
+    opacity: 1;
+    transform: translateY(0);
+}
