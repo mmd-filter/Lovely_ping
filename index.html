@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <!-- 适配移动端屏幕 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测测你是不是猪 🐷</title>
+    <style>
+        /* 基础样式：居中、美观 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Arial", "微软雅黑", sans-serif;
+        }
+        body {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        /* 标题样式 */
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: #e67e22; /* 橙色（猪相关的可爱色） */
+        }
+        /* 长按区域样式：突出引导 */
+        .long-press-area {
+            width: 80%;
+            max-width: 400px;
+            height: 200px;
+            background-color: #fff;
+            border: 2px dashed #e67e22;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: #666;
+            cursor: pointer; /* 鼠标悬浮提示可点击 */
+            transition: all 0.3s; /* hover动画 */
+        }
+        .long-press-area:hover {
+            border-color: #d35400;
+            background-color: #fff8f0;
+        }
+        /* 结果文本样式：突出显示 */
+        .result {
+            margin-top: 2rem;
+            font-size: 1.5rem;
+            color: #d35400;
+            font-weight: bold;
+        }
+        /* 底部作者信息 */
+        .author {
+            position: fixed;
+            bottom: 1rem;
+            color: #999;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>测测你是不是猪 🐷</h1>
+    <!-- 长按交互区域 -->
+    <div class="long-press-area" id="pressArea">
+        长按这里测试 👇<br>
+        <span id="progress">0%</span> <!-- 长按进度提示（可选） -->
+    </div>
+    <!-- 结果显示区域 -->
+    <div class="result" id="result"></div>
+    <!-- 作者信息 -->
+    <div class="author">作者: nanan 🐽</div>
+
+    <script>
+        // 1. 获取页面元素（方便后续操作）
+        const pressArea = document.getElementById('pressArea');
+        const progress = document.getElementById('progress');
+        const result = document.getElementById('result');
+
+        // 2. 长按逻辑变量（控制长按触发条件）
+        let pressTimer = null; // 长按计时器
+        let pressStartTime = 0; // 长按开始时间
+        const requiredPressTime = 1500; // 触发结果需要的长按时间（1.5秒，可修改）
+
+        // 3. 检查本地存储：页面加载时显示已保存的结果
+        window.onload = function() {
+            const savedResult = localStorage.getItem('pigTestResult');
+            if (savedResult) {
+                result.textContent = savedResult; // 显示已保存的结果
+                pressArea.textContent = "结果已保存，刷新不会改变哦!"; // 提示用户
+            }
+        };
+
+        // 4. 长按开始：鼠标按下/手指触摸时触发
+        pressArea.addEventListener('mousedown', startPress); // PC端鼠标按下
+        pressArea.addEventListener('touchstart', startPress); // 移动端手指触摸
+        // 防止移动端触摸时触发默认行为（如滚动）
+        pressArea.addEventListener('touchmove', (e) => e.preventDefault());
+
+        // 5. 长按结束：鼠标松开/手指离开时触发
+        pressArea.addEventListener('mouseup', endPress); // PC端鼠标松开
+        pressArea.addEventListener('mouseleave', endPress); // PC端鼠标移出区域
+        pressArea.addEventListener('touchend', endPress); // 移动端手指离开
+
+        // 6. 长按开始函数：记录开始时间 + 启动计时器
+        function startPress(e) {
+            // 如果已有结果，不再重复触发
+            if (localStorage.getItem('pigTestResult')) return;
+            
+            pressStartTime = new Date().getTime(); // 记录当前时间
+            // 启动计时器：每隔100ms更新进度
+            pressTimer = setInterval(() => {
+                const currentTime = new Date().getTime();
+                const pressedDuration = currentTime - pressStartTime; // 已长按时间
+                const pressPercent = Math.min(100, Math.floor((pressedDuration / requiredPressTime) * 100)); // 计算进度（最大100%）
+                progress.textContent = `${pressPercent}%`;
+
+                // 长按时间达到要求，触发结果
+                if (pressedDuration >= requiredPressTime) {
+                    showResult(); // 显示结果
+                    clearInterval(pressTimer); // 清除计时器
+                }
+            }, 100);
+        }
+
+        // 7. 长按结束函数：未达到时间则取消
+        function endPress() {
+            clearInterval(pressTimer); // 清除计时器
+            // 如果未触发结果，重置进度
+            if (!localStorage.getItem('pigTestResult')) {
+                progress.textContent = "0%";
+            }
+        }
+
+        // 8. 显示结果函数：生成结果 + 本地保存
+        function showResult() {
+            // 可扩展：这里可以加多个随机结果（如“懒猪”“吃货猪”）
+            const resultText = "你是一只可爱的小猪猪! 🐷";
+            result.textContent = resultText; // 显示结果
+            pressArea.textContent = "测试完成！"; // 更新长按区域提示
+            localStorage.setItem('pigTestResult', resultText); // 保存结果到本地
+        }
+    </script>
+</body>
+</html>
